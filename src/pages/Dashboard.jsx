@@ -27,6 +27,7 @@ const Dashboard = () => {
     cantidad: '',
     tipoPalmera: '',
     altura: '',
+    imagenUrl: '',
   });
 
   useEffect(() => {
@@ -37,10 +38,20 @@ const Dashboard = () => {
     setLoading(true);
     try {
       const querySnapshot = await getDocs(collection(db, 'palmeras'));
-      const data = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+      const data = querySnapshot.docs.map((doc) => {
+        const d = doc.data() || {};
+        return {
+          id: doc.id,
+          nombre: d.nombre || '',
+          descripcion: d.descripcion || '',
+          precio: typeof d.precio === 'number' ? d.precio : (d.precio ? Number(d.precio) : 0),
+          cantidad: typeof d.cantidad === 'number' ? d.cantidad : (d.cantidad ? Number(d.cantidad) : 0),
+          tipoPalmera: d.tipoPalmera || '',
+          altura: d.altura || '',
+          imagenUrl: d.imagenUrl || '',
+          fechaCreacion: d.fechaCreacion || null,
+        };
+      });
       setPalmeras(data);
     } catch (err) {
       console.error('Error cargando palmeras:', err);
@@ -65,11 +76,29 @@ const Dashboard = () => {
       return;
     }
 
+    // Validate numeric fields
+    const precioNumCheck = parseFloat(formData.precio);
+    const cantidadNumCheck = parseInt(formData.cantidad);
+    if (isNaN(precioNumCheck) || precioNumCheck < 0) {
+      alert('Ingrese un precio válido mayor o igual a 0');
+      return;
+    }
+    if (isNaN(cantidadNumCheck) || cantidadNumCheck < 0) {
+      alert('Ingrese una cantidad válida (0 o más)');
+      return;
+    }
+
     setLoading(true);
     try {
       if (editingId) {
         const docRef = doc(db, 'palmeras', editingId);
-        await updateDoc(docRef, formData);
+        // Normalize numeric fields before updating to avoid saving strings
+        const payload = {
+          ...formData,
+          precio: formData.precio !== '' ? parseFloat(formData.precio) : 0,
+          cantidad: formData.cantidad !== '' ? parseInt(formData.cantidad) : 0,
+        };
+        await updateDoc(docRef, payload);
         alert('Palmera actualizada correctamente');
         setEditingId(null);
       } else {
@@ -88,6 +117,7 @@ const Dashboard = () => {
         cantidad: '',
         tipoPalmera: '',
         altura: '',
+        imagenUrl: '',
       });
       setShowForm(false);
       loadPalmeras();
@@ -107,6 +137,7 @@ const Dashboard = () => {
       cantidad: palmera.cantidad.toString(),
       tipoPalmera: palmera.tipoPalmera || '',
       altura: palmera.altura || '',
+      imagenUrl: palmera.imagenUrl || '',
     });
     setEditingId(palmera.id);
     setShowForm(true);
@@ -146,6 +177,7 @@ const Dashboard = () => {
       cantidad: '',
       tipoPalmera: '',
       altura: '',
+      imagenUrl: '',
     });
     setEditingId(null);
     setShowForm(false);
@@ -249,6 +281,25 @@ const Dashboard = () => {
                 </div>
               </div>
 
+              <div className="form-group">
+                <label>URL de Imagen</label>
+                <input
+                  type="url"
+                  name="imagenUrl"
+                  value={formData.imagenUrl}
+                  onChange={handleInputChange}
+                  placeholder="https://ejemplo.com/imagen.jpg"
+                />
+                {formData.imagenUrl && (
+                  <img
+                    src={formData.imagenUrl}
+                    alt="Vista previa"
+                    className="image-preview"
+                    onError={(e) => (e.target.style.display = 'none')}
+                  />
+                )}
+              </div>
+
               <div className="form-buttons">
                 <button type="submit" disabled={loading} className="save-btn">
                   {loading ? 'Guardando...' : editingId ? 'Actualizar' : 'Guardar'}
@@ -270,9 +321,18 @@ const Dashboard = () => {
           <div className="palmeras-grid">
             {palmeras.map((palmera) => (
               <div key={palmera.id} className="palmera-card">
+                {palmera.imagenUrl && (
+                  <div className="palmera-image">
+                    <img
+                      src={palmera.imagenUrl}
+                      alt={palmera.nombre}
+                      onError={(e) => (e.target.style.display = 'none')}
+                    />
+                  </div>
+                )}
                 <div className="palmera-header">
                   <h4>{palmera.nombre}</h4>
-                  <span className="palmera-precio">${palmera.precio.toFixed(2)}</span>
+                  <span className="palmera-precio">${Number(palmera.precio ?? 0).toFixed(2)}</span>
                 </div>
                 {palmera.descripcion && (
                   <p className="palmera-desc">{palmera.descripcion}</p>
@@ -282,8 +342,8 @@ const Dashboard = () => {
                   {palmera.altura && <p><strong>Altura:</strong> {palmera.altura}</p>}
                   <p>
                     <strong>Stock:</strong>
-                    <span className={palmera.cantidad > 0 ? 'stock-ok' : 'stock-low'}>
-                      {palmera.cantidad} unidades
+                    <span className={Number(palmera.cantidad ?? 0) > 0 ? 'stock-ok' : 'stock-low'}>
+                      {Number(palmera.cantidad ?? 0)} unidades
                     </span>
                   </p>
                 </div>
