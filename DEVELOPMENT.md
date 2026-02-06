@@ -1,60 +1,60 @@
-# Development Notes
+# Notas de Desarrollo
 
-## Architecture Decisions
+## Decisiones de Arquitectura
 
-### State Management
-- Used Context API for auth state instead of Redux since the app has minimal global state
-- Each page manages its own local state for forms
-- Custom `useFormState` hook helps reduce boilerplate for form handling
+### Gestion de Estado
+- Se utilizo Context API para estado de autenticacion en lugar de Redux ya que la aplicacion tiene estado global minimo
+- Cada pagina gestiona su propio estado local para formularios
+- El hook personalizado `useFormState` ayuda a reducir boilerplate en formularios
 
-### Component Structure
-- Separated PalmeraForm and PalmeraCard to avoid massive component files
-- LoadingSpinner extracted for reusability
-- Protected routes as a custom component rather than a higher-order component
+### Estructura de Componentes
+- Se separaron PalmeraForm y PalmeraCard para evitar archivos de componentes masivos
+- LoadingSpinner extraido para reutilizacion
+- Rutas protegidas como un componente personalizado en lugar de un componente de orden superior
 
-### Validation
-- Centralized validation logic in `utils/validators.js`
-- Firebase error codes mapped to user-friendly Spanish messages
-- Client-side validation before sending to Firebase
+### Validacion
+- Logica de validacion centralizada en `utils/validators.js`
+- Codigos de error de Firebase mapeados a mensajes amigables en espanol
+- Validacion del lado del cliente antes de enviar a Firebase
 
-### Data Flow
-- Dashboard fetches all palmeras on mount with `useEffect`
-- Form submission triggers a fresh data load to keep UI in sync
-- No real-time listeners yet - simple refetch approach works for scale needed
+### Flujo de Datos
+- El Dashboard obtiene todas las palmeras al montar con `useEffect`
+- El envio de formulario desencadena una carga de datos fresca para mantener la interfaz sincronizada
+- Sin listeners en tiempo real aun - el enfoque simple de refetch funciona para la escala necesaria
 
-## Known Limitations
+## Limitaciones Conocidas
 
-1. No pagination - loads all palmeras at once
-2. No search/filter functionality yet
-3. Image validation is basic (just tries to load and hides on error)
-4. No offline support
-5. No caching strategy
+1. Sin paginacion - carga todas las palmeras a la vez
+2. Sin funcionalidad de busqueda/filtro aun
+3. Validacion de imagen basica (solo intenta cargar y oculta en error)
+4. Sin soporte offline
+5. Sin estrategia de cache
 
-## Future Improvements
+## Mejoras Futuras
 
-- Add pagination to palmeras list
-- Implement real-time listeners with Firestore instead of refetch
-- Add search/filter capabilities
-- Improve image upload instead of just URL
-- Add user profile page
-- Implement product ratings/comments
-- Add to cart functionality
+- Agregar paginacion a la lista de palmeras
+- Implementar listeners en tiempo real con Firestore en lugar de refetch
+- Agregar capacidades de busqueda/filtro
+- Mejorar carga de imagen en lugar de solo URL
+- Agregar pagina de perfil de usuario
+- Implementar calificaciones/comentarios de productos
+- Agregar funcionalidad de carrito
 
-## Performance Notes
+## Notas de Rendimiento
 
-- React.StrictMode helps catch bugs during development
-- No major performance issues expected given the data scale
-- Consider implementing virtual scrolling if palmeras list grows significantly
+- React.StrictMode ayuda a detectar errores durante el desarrollo
+- No se esperan problemas de rendimiento importantes dada la escala de datos
+- Considere implementar desplazamiento virtual si la lista de palmeras crece significativamente
 
-## Testing
+## Pruebas
 
-- Manual testing covers main user flows
-- Would benefit from unit tests on validators
-- E2E tests needed for auth flows
+- Las pruebas manuales cubren los flujos principales del usuario
+- Se beneficiaria de pruebas unitarias en validadores
+- Se necesitan pruebas E2E para flujos de autenticacion
 
-## Firebase Setup
+## Configuracion de Firebase
 
-Ensure your Firestore has:
-- Collection: `palmeras`
-  - Fields: nombre, descripcion, precio, cantidad, tipoPalmera, altura, imagenUrl, fechaCreacion
-- Authentication enabled for email/password
+Asegurate de que tu Firestore tenga:
+- Coleccion: `palmeras`
+  - Campos: nombre, descripcion, precio, cantidad, tipoPalmera, altura, imagenUrl, fechaCreacion
+- Autenticacion habilitada para email/contraseña

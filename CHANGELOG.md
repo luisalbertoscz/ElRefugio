@@ -1,45 +1,45 @@
-# CHANGELOG
+# Historial de Cambios
 
-## [2.1.0] - 2024 Jan 15
+## [2.1.0] - 15 de Enero de 2024
 
-### Changed
-- Refactored Dashboard component to separate concerns
-- Extracted PalmeraForm and PalmeraCard into separate components
-- Improved form state management with custom hook
-- Better error handling with error banner UI
-- Simplified About page documentation
+### Cambios
+- Refactorizacion del componente Dashboard para separar responsabilidades
+- Extraccion de PalmeraForm y PalmeraCard en componentes separados
+- Mejora en la gestion de estado de formularios con custom hook
+- Mejor manejo de errores con banner de errores
+- Documentacion de la pagina About simplificada
 
-### Added
-- `useFormState` custom hook for form handling
-- `validators.js` utility for input validation
-- LoadingSpinner component for reusable loading states
-- Error messages with proper Firebase error mapping
-- .env.example file with required variables
+### Agregado
+- Hook personalizado `useFormState` para manejo de formularios
+- Utilidad `validators.js` para validacion de entrada
+- Componente LoadingSpinner para estados de carga reutilizables
+- Mensajes de error con mapeo adecuado de errores de Firebase
+- Archivo .env.example con variables requeridas
 
-### Fixed
-- Inconsistent error messaging across forms
-- Poor loading state experience in protected routes
-- Duplicate form reset logic
+### Corregido
+- Mensajes de error inconsistente en formularios
+- Experiencia pobre del estado de carga en rutas protegidas
+- Logica duplicada de reinicio de formulario
 
-## [2.0.0] - 2024 Jan 10
+## [2.0.0] - 10 de Enero de 2024
 
-### Added
-- User authentication with Firebase
-- Protected routes with role checking
-- CRUD operations for palmeras inventory
-- Real-time data sync with Firestore
-- Dashboard with inventory management
-- Responsive UI design
+### Agregado
+- Autenticacion de usuarios con Firebase
+- Rutas protegidas con verificacion de rol
+- Operaciones CRUD para inventario de palmeras
+- Sincronizacion de datos en tiempo real con Firestore
+- Dashboard con gestion de inventario
+- Diseno de interfaz responsivo
 
-### Changed
-- Migrated to modern React patterns (hooks-only)
-- Updated styling for better UX
-- Improved form validation logic
+### Cambios
+- Migracion a patrones modernos de React (solo hooks)
+- Actualizacion de estilos para mejor UX
+- Mejora en la logica de validacion de formularios
 
-## [1.0.0] - 2024 Jan 5
+## [1.0.0] - 5 de Enero de 2024
 
-### Added
-- Initial project setup
-- Basic authentication flow
-- Dashboard scaffolding
-- Core styling structure
+### Agregado
+- Configuracion inicial del proyecto
+- Flujo basico de autenticacion
+- Estructura del Dashboard
+- Estructura de estilos central

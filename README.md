@@ -1,87 +1,85 @@
-# 🌴 Palmeras Shop
+# Palmeras Shop
 
-Simple app to manage a palm tree inventory. Built with React and Firebase.
+Aplicacion simple para gestionar un inventario de palmeras. Construida con React y Firebase.
 
-## What's inside?
+## Que contiene?
 
-- User authentication with Firebase
-- Create, read, update, delete palm trees in your inventory
-- Real-time data sync
-- Responsive design
+- Autenticacion de usuarios con Firebase
+- Crear, leer, actualizar y eliminar palmeras en tu inventario
+- Sincronizacion de datos en tiempo real
+- Diseno responsivo
 
-## 🛠️ Tecnologías Utilizadas
+## Tecnologias Utilizadas
 
 ### Frontend
-- **React 18.2.0** - Librería de interfaz de usuario
-- **React Router DOM 6.20** - Enrutamiento de páginas
-- **Vite** - Build tool rápido y moderno
-- **CSS3 Nativo** - Estilos responsivos sin librerías externas
+- React 18.2.0 - Libreria de interfaz de usuario
+- React Router DOM 6.20 - Enrutamiento de paginas
+- Vite - Build tool rapido y moderno
+- CSS3 Nativo - Estilos responsivos sin librerias externas
 
 ### Backend y Base de Datos
-- **Firebase 10.7.0** - Plataforma backend como servicio
-- **Firebase Authentication** - Gestión segura de usuarios
-- **Firestore** - Base de datos NoSQL en tiempo real
+- Firebase 10.7.0 - Plataforma backend como servicio
+- Firebase Authentication - Gestion segura de usuarios
+- Firestore - Base de datos NoSQL en tiempo real
 
 ### Herramientas
-- **Context API** - Gestión de estado global (AuthContext)
-- **Git & GitHub** - Control de versiones
-- **Visual Studio Code** - Editor de código
+- Context API - Gestion de estado global (AuthContext)
+- Git & GitHub - Control de versiones
+- Visual Studio Code - Editor de codigo
 
-## 📁 Estructura del Proyecto
+## Estructura del Proyecto
 
-```
 proyecto/
 ├── src/
 │   ├── components/
 │   │   └── ProtectedRoute.jsx      # Componente para proteger rutas privadas
 │   ├── pages/
-│   │   ├── Login.jsx               # Página de inicio de sesión
-│   │   ├── Register.jsx            # Página de registro
+│   │   ├── Login.jsx               # Pagina de inicio de sesion
+│   │   ├── Register.jsx            # Pagina de registro
 │   │   ├── Dashboard.jsx           # Panel principal con CRUD
-│   │   └── About.jsx               # Información del proyecto
+│   │   └── About.jsx               # Informacion del proyecto
 │   ├── context/
-│   │   └── AuthContext.jsx         # Contexto global de autenticación
+│   │   └── AuthContext.jsx         # Contexto global de autenticacion
 │   ├── firebase/
-│   │   └── config.js               # Configuración de Firebase
+│   │   └── config.js               # Configuracion de Firebase
 │   ├── styles/
 │   │   ├── App.css                 # Estilos globales
 │   │   ├── Auth.css                # Estilos Login/Register
 │   │   ├── Dashboard.css           # Estilos Dashboard
-│   │   └── About.css               # Estilos página About
+│   │   └── About.css               # Estilos pagina About
 │   ├── App.jsx                     # Componente principal con rutas
 │   └── main.jsx                    # Punto de entrada
 ├── index.html                      # HTML principal
 ├── package.json                    # Dependencias y scripts
-├── vite.config.js                  # Configuración de Vite
+├── vite.config.js                  # Configuracion de Vite
 ├── .env.example                    # Template de variables de entorno
 └── README.md                       # Este archivo
-```
 
-## 🚀 Instalación y Ejecución
+## Instalacion y Ejecucion
 
-### Requisitos Previos
+Requisitos Previos
 - Node.js (v14 o superior)
 - npm o yarn
 - Cuenta en Firebase
 
-### Pasos de Instalación
+Pasos de Instalacion
 
-1. **Clonar el repositorio**
-```bash
+1. Clonar el repositorio
+```
 git clone https://github.com/tu-usuario/palmeras-shop.git
 cd proyecto
 ```
 
-2. **Instalar dependencias**
-```bash
+2. Instalar dependencias
+```
 npm install
 ```
 
-3. **Configurar variables de entorno**
+3. Configurar variables de entorno
 
-Crear un archivo `.env` en la raíz del proyecto con tus credenciales de Firebase:
+Crear un archivo .env en la raiz del proyecto con tus credenciales de Firebase:
 
-```env
+```
 VITE_FIREBASE_API_KEY=tu_api_key
 VITE_FIREBASE_AUTH_DOMAIN=tu_auth_domain
 VITE_FIREBASE_PROJECT_ID=tu_project_id
@@ -90,185 +88,144 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=tu_messaging_sender_id
 VITE_FIREBASE_APP_ID=tu_app_id
 ```
 
-Puedes obtener estas credenciales desde la consola de Firebase:
-- Ve a [Firebase Console](https://console.firebase.google.com/)
-- Selecciona o crea un proyecto
-- Ve a Project Settings
-- Copia las credenciales en la sección de configuración
-
-4. **Ejecutar en modo desarrollo**
-```bash
+4. Ejecutar en modo desarrollo
+```
 npm run dev
 ```
 
-La aplicación se abrirá en `http://localhost:5173`
+La aplicacion se abrira en http://localhost:5173
 
-5. **Compilar para producción**
-```bash
+5. Compilar para produccion
+```
 npm run build
 ```
 
-## 📱 Características Principales
+## Caracteristicas Principales
 
-### 🔐 Autenticación
-- Registro de nuevos usuarios con validación de contraseña
-- Inicio de sesión con email y contraseña
+Autenticacion
+- Registro de nuevos usuarios con validacion de contrasena
+- Inicio de sesion con email y contrasena
 - Manejo seguro de credenciales con Firebase
-- Persistencia de sesión automática
-- Cierre de sesión seguro
+- Persistencia de sesion automatica
+- Cierre de sesion seguro
 
-### 📊 Dashboard
-- Panel principal solo accesible después de autenticarse
+Dashboard
+- Panel principal solo accesible despues de autenticarse
 - Interfaz intuitiva para gestionar inventario
-- formulario dinámico para agregar/editar palmeras
+- formulario dinamico para agregar/editar palmeras
 
-### 🎋 CRUD de Palmeras
-- **Create**: Agregar nuevas palmeras con detalles (nombre, tipo, altura, precio, stock)
-- **Read**: Ver lista completa de palmeras en tiempo real
-- **Update**: Editar información de palmeras existentes
-- **Delete**: Eliminar palmeras del inventario con confirmación
+CRUD de Palmeras
+- Create: Agregar nuevas palmeras con detalles (nombre, tipo, altura, precio, stock)
+- Read: Ver lista completa de palmeras en tiempo real
+- Update: Editar informacion de palmeras existentes
+- Delete: Eliminar palmeras del inventario con confirmacion
 
-### 🧭 Navegación
-- Rutas públicas: Login, Registro, About
+Navegacion
+- Rutas publicas: Login, Registro, About
 - Rutas privadas: Dashboard (protegidas por AuthContext)
-- Redirección automática a login si no hay sesión
-- Link a página de información desde cualquier parte
+- Redireccion automatica a login si no hay sesion
+- Link a pagina de informacion desde cualquier parte
 
-## 🔐 Implementación del AuthContext
+Implementacion del AuthContext
 
-El AuthContext es el corazón de la gestión de autenticación:
+El AuthContext es el corazon de la gestion de autenticacion.
 
-```jsx
-import { useAuth } from './context/AuthContext';
-
-// En cualquier componente:
-const { user, loading, error, logout } = useAuth();
-
-// user: objeto del usuario autenticado o null
-// loading: booleano que indica si se está validando sesión
-// error: mensaje de error si alguno ocurre
-// logout: función para cerrar sesión
-```
-
-### Características del Context:
-- Escucha cambios de autenticación con `onAuthStateChanged`
+Caracteristicas del Context:
+- Escucha cambios de autenticacion con onAuthStateChanged
 - Distribuye estado de forma global sin prop drilling
-- Hook personalizado `useAuth()` para acceso fácil
-- Validación automática de sesión al cargar la app
+- Hook personalizado useAuth() para acceso facil
+- Validacion automatica de sesion al cargar la app
 
-## 🎨 Estilos CSS
+Estilos CSS
 
-El proyecto utiliza **CSS3 nativo** con:
-- **Flexbox y CSS Grid** para layouts responsivos
-- **Gradientes lineales** para efectos modernos
-- **Transiciones y animaciones** suaves
-- **Media queries** para diseño responsive
-- **Paleta de colores coherente** (púrpura, azul, verde)
-- **Componentes visuales consistentes** (botones, tarjetas, formularios)
+El proyecto utiliza CSS3 nativo con:
+- Flexbox y CSS Grid para layouts responsivos
+- Gradientes lineales para efectos modernos
+- Transiciones y animaciones suaves
+- Media queries para diseno responsive
+- Paleta de colores coherente
 
-## ⚙️ Decisiones Técnicas
+Decisiones Tecnicas
 
-### ¿Por qué Vite en lugar de Create React App?
-- Inicialización más rápida en desarrollo
-- Build más rápido para producción
-- Menor tamaño de bundle final
+Por que Vite en lugar de Create React App?
+- Inicializacion mas rapida en desarrollo
+- Build mas rapido para produccion
+- Menor tamano de bundle final
 - Mejor experiencia de desarrollo
 
-### ¿Por qué Firestore en lugar de Realtime Database?
+Por que Firestore en lugar de Realtime Database?
 - Mejor escalabilidad para aplicaciones medianas
-- Sintaxis más moderna y intuitiva
-- Índices automáticos y búsquedas más eficientes
-- Estructura de datos más flexible (colecciones y documentos)
+- Sintaxis mas moderna y intuitiva
+- Indices automaticos y busquedas mas eficientes
+- Estructura de datos mas flexible
 
-### ¿Por qué Context API en lugar de Redux?
+Por que Context API en lugar de Redux?
 - Para este proyecto, la complejidad de estado es baja
-- Context API es suficiente para manejar la autenticación
+- Context API es suficiente para manejar la autenticacion
 - Reduce dependencias del proyecto
-- Curva de aprendizaje más suave
 
-### ¿Por qué CSS nativo?
-- Cumple el requisito del trabajo
-- Total control sobre el styling
-- Sin dependencias de librerías CSS
-- Mejor rendimiento
+Consideraciones Generales
 
-## 📌 Consideraciones Generales
+Variables de Entorno
+- NUNCA commites .env al repositorio
+- Usa .env.example para documentar variables necesarias
 
-### Variables de Entorno
-- **NUNCA** commits `.env` al repositorio
-- Usa `.env.example` para documentar variables necesarias
-- En producción, configura variables en la plataforma de hosting
-
-### Seguridad
+Seguridad
 - Las credenciales de Firebase van en variables de entorno
-- Las contraseñas se validan localmente y se envían de forma segura
-- Los tokens de autenticación los maneja Firebase
+- Las contrasenas se validan localmente y se envian de forma segura
 
-### Rendimiento
-- El estado se carga una sola vez en la inicialización
-- Los cambios en Firestore se sincronizan automáticamente
-- Componentes optimizados sin renders innecesarios
+Dificultades Encontradas y Soluciones
 
-## 🐛 Dificultades Encontradas y Soluciones
+Sincronizacion de Estado
+Problema: Componentes sin acceso al estado de autenticacion
+Solucion: Crear AuthContext y usar el hook useAuth() en componentes
 
-### Sincronización de Estado
-**Problema**: Componentes sin acceso al estado de autenticación
-**Solución**: Crear AuthContext y usar el hook `useAuth()` en componentes
+Proteccion de Rutas
+Problema: Usuarios no autenticados podian acceder al Dashboard
+Solucion: Componente ProtectedRoute que valida sesion antes de renderizar
 
-### Protección de Rutas
-**Problema**: Usuarios no autenticados podían acceder al Dashboard
-**Solución**: Componente `ProtectedRoute` que valida sesión antes de renderizar
+Validacion de Formularios
+Problema: Errores confusos de Firebase sin procesar
+Solucion: Mapear codigos de error a mensajes claros
 
-### Validación de Formularios
-**Problema**: Errores confusos de Firebase sin procesar
-**Solución**: Mapear códigos de error a mensajes en español claros
-
-### Actualización en Tiempo Real
-**Problema**: Datos no se actualizaban después de cambios en Firestore
-**Solución**: Recargar datos después de cada operación CRUD
-
-## 📦 Scripts Disponibles
-
-```bash
-npm run dev      # Ejecutar servidor de desarrollo
-npm run build    # Compilar para producción
-npm run preview  # Vista previa del build
+Scripts Disponibles
+```
+npm run dev
+npm run build
+npm run preview
 ```
 
-## 🚀 Deployment (Opcional)
+Deployment (Opcional)
 
-La aplicación puede desplegarse en:
-
-### Vercel (Recomendado)
-```bash
+Vercel (Recomendado)
+```
 npm install -g vercel
 vercel
 ```
 
-### Netlify
-```bash
+Netlify
+```
 npm run build
 # Arrastra la carpeta 'dist' a Netlify
 ```
 
-## 📚 Recursos Útiles
+Recursos Utiles
+- Documentacion de React: https://react.dev
+- Firebase Documentation: https://firebase.google.com/docs
+- React Router Documentation: https://reactrouter.com
+- Vite Documentation: https://vitejs.dev
+- MDN - CSS: https://developer.mozilla.org/en-US/docs/Web/CSS
 
-- [Documentación de React](https://react.dev)
-- [Firebase Documentation](https://firebase.google.com/docs)
-- [React Router Documentation](https://reactrouter.com)
-- [Vite Documentation](https://vitejs.dev)
-- [MDN - CSS](https://developer.mozilla.org/en-US/docs/Web/CSS)
-
-## 👨‍💻 Autor
+Autor
 
 Nombre del Estudiante - Trabajo Final Integrador - Curso React JS
 
-## 📄 Licencia
+Licencia
 
-Este proyecto es parte de un trabajo educativo. 
+Este proyecto es parte de un trabajo educativo.
 
 ---
 
-**Última actualización**: Febrero 2024
+Ultima actualizacion: Febrero 2024
 
-Para más información o dudas, revisa la página [About](/about) dentro de la aplicación.
+Para mas informacion o dudas, revisa la pagina About dentro de la aplicacion.
