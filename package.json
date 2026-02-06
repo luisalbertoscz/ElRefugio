@@ -1,12 +1,15 @@
 {
   "name": "palmeras-shop",
+  "version": "2.1.0",
+  "description": "Inventory management app for palm trees",
+  "author": "dev",
   "private": true,
-  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint ."
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -19,5 +22,11 @@
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.2.1",
     "vite": "^5.0.8"
-  }
+  },
+  "keywords": [
+    "react",
+    "firebase",
+    "inventory",
+    "crud"
+  ]
 }

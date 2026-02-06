@@ -1,42 +1,47 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../firebase/config';
 import { useNavigate, Link } from 'react-router-dom';
+import { auth } from '../firebase/config';
+import { validateEmail, getAuthErrorMessage } from '../utils/validators';
 import '../styles/Auth.css';
 
-const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+function Login() {
+  const [credentials, setCredentials] = useState({ email: '', password: '' });
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setCredentials(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+    if (errorMsg) setErrorMsg('');
+  };
+
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setLoading(true);
+    setErrorMsg('');
+    setIsLoading(true);
 
     try {
-      if (!email || !password) {
-        setError('Por favor completa todos los campos');
-        setLoading(false);
-        return;
+      if (!credentials.email || !credentials.password) {
+        throw new Error('Por favor completa todos los campos');
       }
 
-      await signInWithEmailAndPassword(auth, email, password);
+      if (!validateEmail(credentials.email)) {
+        throw new Error('Email inválido');
+      }
+
+      await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
       navigate('/dashboard');
     } catch (err) {
-      if (err.code === 'auth/user-not-found') {
-        setError('Usuario no encontrado');
-      } else if (err.code === 'auth/wrong-password') {
-        setError('Contraseña incorrecta');
-      } else if (err.code === 'auth/invalid-email') {
-        setError('Email inválido');
-      } else {
-        setError(err.message);
-      }
+      const message = getAuthErrorMessage(err.code) || err.message;
+      setErrorMsg(message);
+      console.error('Login error:', err.code);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -48,15 +53,18 @@ const Login = () => {
           <p>Inicia sesión en tu cuenta</p>
         </div>
 
-        <form onSubmit={handleLogin} className="auth-form">
+        <form onSubmit={handleLoginSubmit} className="auth-form">
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
               type="email"
               id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              name="email"
+              value={credentials.email}
+              onChange={handleInputChange}
               placeholder="tu@email.com"
+              disabled={isLoading}
+              autoComplete="email"
             />
           </div>
 
@@ -65,31 +73,34 @@ const Login = () => {
             <input
               type="password"
               id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              name="password"
+              value={credentials.password}
+              onChange={handleInputChange}
               placeholder="Tu contraseña"
+              disabled={isLoading}
+              autoComplete="current-password"
             />
           </div>
 
-          {error && <div className="error-message">{error}</div>}
+          {errorMsg && <div className="error-message">{errorMsg}</div>}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={isLoading}
             className="submit-btn"
           >
-            {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+            {isLoading ? 'Ingresando...' : 'Iniciar Sesión'}
           </button>
         </form>
 
         <div className="auth-footer">
           <p>
-            ¿No tienes cuenta? <Link to="/register">Registrate aquí</Link>
+            ¿No tienes cuenta? <Link to="/register">Crea una aquí</Link>
           </p>
         </div>
       </div>
     </div>
   );
-};
+}
 
 export default Login;

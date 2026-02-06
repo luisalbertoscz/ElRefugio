@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { signOut } from 'firebase/auth';
-import { auth, db } from '../firebase/config';
 import {
   collection,
   addDoc,
@@ -10,187 +8,140 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  query,
+  orderBy,
 } from 'firebase/firestore';
+import { useAuth } from '../context/AuthContext';
+import { auth, db } from '../firebase/config';
+import PalmeraForm from '../components/PalmeraForm';
+import PalmeraCard from '../components/PalmeraCard';
+import LoadingSpinner from '../components/LoadingSpinner';
 import '../styles/Dashboard.css';
 
-const Dashboard = () => {
+function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [palmeras, setPalmeras] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState({
-    nombre: '',
-    descripcion: '',
-    precio: '',
-    cantidad: '',
-    tipoPalmera: '',
-    altura: '',
-    imagenUrl: '',
-  });
 
+  // State management
+  const [palmeras, setPalmeras] = useState([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingPalmera, setEditingPalmera] = useState(null);
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
+
+  // Load palmeras on mount
   useEffect(() => {
-    loadPalmeras();
+    loadPalmerasFromDB();
   }, []);
 
-  const loadPalmeras = async () => {
-    setLoading(true);
+  // Fetch all palmeras from Firestore
+  const loadPalmerasFromDB = async () => {
+    setIsLoadingData(true);
+    setErrorMsg(null);
     try {
-      const querySnapshot = await getDocs(collection(db, 'palmeras'));
-      const data = querySnapshot.docs.map((doc) => {
-        const d = doc.data() || {};
-        return {
-          id: doc.id,
-          nombre: d.nombre || '',
-          descripcion: d.descripcion || '',
-          precio: typeof d.precio === 'number' ? d.precio : (d.precio ? Number(d.precio) : 0),
-          cantidad: typeof d.cantidad === 'number' ? d.cantidad : (d.cantidad ? Number(d.cantidad) : 0),
-          tipoPalmera: d.tipoPalmera || '',
-          altura: d.altura || '',
-          imagenUrl: d.imagenUrl || '',
-          fechaCreacion: d.fechaCreacion || null,
-        };
-      });
+      const q = query(collection(db, 'palmeras'), orderBy('nombre', 'asc'));
+      const querySnapshot = await getDocs(q);
+      const data = querySnapshot.docs.map(docSnapshot => ({
+        id: docSnapshot.id,
+        ...parseDocumentData(docSnapshot.data()),
+      }));
       setPalmeras(data);
     } catch (err) {
-      console.error('Error cargando palmeras:', err);
+      console.error('Error loading palmeras:', err);
+      setErrorMsg('Error al cargar las palmeras');
     } finally {
-      setLoading(false);
+      setIsLoadingData(false);
     }
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  // Parse Firestore document data with type safety
+  const parseDocumentData = (doc) => ({
+    nombre: doc.nombre || '',
+    descripcion: doc.descripcion || '',
+    precio: typeof doc.precio === 'number' ? doc.precio : parseFloat(doc.precio) || 0,
+    cantidad: typeof doc.cantidad === 'number' ? doc.cantidad : parseInt(doc.cantidad) || 0,
+    tipoPalmera: doc.tipoPalmera || '',
+    altura: doc.altura || '',
+    imagenUrl: doc.imagenUrl || '',
+    fechaCreacion: doc.fechaCreacion || null,
+  });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!formData.nombre || !formData.precio || !formData.cantidad) {
-      alert('Por favor completa los campos requeridos');
-      return;
-    }
-
-    // Validate numeric fields
-    const precioNumCheck = parseFloat(formData.precio);
-    const cantidadNumCheck = parseInt(formData.cantidad);
-    if (isNaN(precioNumCheck) || precioNumCheck < 0) {
-      alert('Ingrese un precio válido mayor o igual a 0');
-      return;
-    }
-    if (isNaN(cantidadNumCheck) || cantidadNumCheck < 0) {
-      alert('Ingrese una cantidad válida (0 o más)');
-      return;
-    }
-
-    setLoading(true);
+  // Handle form submission (create or update)
+  const handleFormSubmit = async (formData) => {
+    setIsSubmitting(true);
     try {
-      if (editingId) {
-        const docRef = doc(db, 'palmeras', editingId);
-        // Normalize numeric fields before updating to avoid saving strings
-        const payload = {
-          ...formData,
-          precio: formData.precio !== '' ? parseFloat(formData.precio) : 0,
-          cantidad: formData.cantidad !== '' ? parseInt(formData.cantidad) : 0,
-        };
-        await updateDoc(docRef, payload);
-        alert('Palmera actualizada correctamente');
-        setEditingId(null);
+      if (editingPalmera) {
+        // Update existing palmera
+        const docRef = doc(db, 'palmeras', editingPalmera.id);
+        await updateDoc(docRef, formData);
       } else {
+        // Create new palmera
         await addDoc(collection(db, 'palmeras'), {
           ...formData,
-          precio: parseFloat(formData.precio),
-          cantidad: parseInt(formData.cantidad),
           fechaCreacion: new Date(),
         });
-        alert('Palmera agregada correctamente');
       }
-      setFormData({
-        nombre: '',
-        descripcion: '',
-        precio: '',
-        cantidad: '',
-        tipoPalmera: '',
-        altura: '',
-        imagenUrl: '',
-      });
-      setShowForm(false);
-      loadPalmeras();
+      setShowFormModal(false);
+      setEditingPalmera(null);
+      await loadPalmerasFromDB();
     } catch (err) {
-      console.error('Error guardando palmera:', err);
-      alert('Error al guardar palmera');
+      console.error('Error saving palmera:', err);
+      setErrorMsg('Error al guardar la palmera');
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
-  const handleEdit = (palmera) => {
-    setFormData({
-      nombre: palmera.nombre,
-      descripcion: palmera.descripcion || '',
-      precio: palmera.precio.toString(),
-      cantidad: palmera.cantidad.toString(),
-      tipoPalmera: palmera.tipoPalmera || '',
-      altura: palmera.altura || '',
-      imagenUrl: palmera.imagenUrl || '',
-    });
-    setEditingId(palmera.id);
-    setShowForm(true);
+  // Handle edit button click
+  const handleEditClick = (palmera) => {
+    setEditingPalmera(palmera);
+    setShowFormModal(true);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('¿Estás seguro de que deseas eliminar esta palmera?')) {
-      setLoading(true);
-      try {
-        await deleteDoc(doc(db, 'palmeras', id));
-        alert('Palmera eliminada correctamente');
-        loadPalmeras();
-      } catch (err) {
-        console.error('Error eliminando palmera:', err);
-        alert('Error al eliminar palmera');
-      } finally {
-        setLoading(false);
-      }
+  // Handle delete button click
+  const handleDeleteClick = async (palmeraId) => {
+    setIsSubmitting(true);
+    try {
+      await deleteDoc(doc(db, 'palmeras', palmeraId));
+      await loadPalmerasFromDB();
+    } catch (err) {
+      console.error('Error deleting palmera:', err);
+      setErrorMsg('Error al eliminar la palmera');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleLogout = async () => {
+  // Handle close form modal
+  const handleCloseForm = () => {
+    setShowFormModal(false);
+    setEditingPalmera(null);
+  };
+
+  // Handle logout
+  const handleLogoutClick = async () => {
     try {
       await signOut(auth);
       logout();
       navigate('/login');
     } catch (err) {
-      console.error('Error cerrando sesión:', err);
+      console.error('Logout error:', err);
+      setErrorMsg('Error al cerrar sesión');
     }
   };
 
-  const handleCancel = () => {
-    setFormData({
-      nombre: '',
-      descripcion: '',
-      precio: '',
-      cantidad: '',
-      tipoPalmera: '',
-      altura: '',
-      imagenUrl: '',
-    });
-    setEditingId(null);
-    setShowForm(false);
-  };
+  const userName = user?.displayName || user?.email || 'Usuario';
+  const palmCount = palmeras.length;
 
   return (
     <div className="dashboard">
       <nav className="navbar">
         <div className="navbar-content">
-          <h1>🌴 Dashboard - Palmeras Shop</h1>
+          <h1>🌴 Dashboard</h1>
           <div className="navbar-info">
-            <span className="user-name">Hola, {user?.displayName || user?.email}</span>
-            <button onClick={handleLogout} className="logout-btn">
+            <span className="user-name">Hola, {userName}</span>
+            <button onClick={handleLogoutClick} className="logout-btn">
               Cerrar Sesión
             </button>
           </div>
@@ -199,169 +150,65 @@ const Dashboard = () => {
 
       <div className="dashboard-container">
         <div className="dashboard-header">
-          <h2>Gestión de Palmeras</h2>
-          {!showForm && (
-            <button onClick={() => setShowForm(true)} className="add-btn">
-              + Agregar Nueva Palmera
+          <div>
+            <h2>Gestión de Palmeras</h2>
+            <p className="subtitle">Total: {palmCount} palmera{palmCount !== 1 ? 's' : ''}</p>
+          </div>
+          {!showFormModal && (
+            <button
+              onClick={() => setShowFormModal(true)}
+              className="add-btn"
+            >
+              + Agregar Palmera
             </button>
           )}
         </div>
 
-        {showForm && (
-          <div className="form-card">
-            <h3>{editingId ? 'Editar Palmera' : 'Nueva Palmera'}</h3>
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label>Nombre *</label>
-                <input
-                  type="text"
-                  name="nombre"
-                  value={formData.nombre}
-                  onChange={handleInputChange}
-                  placeholder="Ej: Palmera Areca"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Descripción</label>
-                <textarea
-                  name="descripcion"
-                  value={formData.descripcion}
-                  onChange={handleInputChange}
-                  placeholder="Descripción de la palmera"
-                />
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Tipo de Palmera</label>
-                  <input
-                    type="text"
-                    name="tipoPalmera"
-                    value={formData.tipoPalmera}
-                    onChange={handleInputChange}
-                    placeholder="Ej: Areca"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Altura</label>
-                  <input
-                    type="text"
-                    name="altura"
-                    value={formData.altura}
-                    onChange={handleInputChange}
-                    placeholder="Ej: 1.5m"
-                  />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Precio ($) *</label>
-                  <input
-                    type="number"
-                    name="precio"
-                    value={formData.precio}
-                    onChange={handleInputChange}
-                    placeholder="0.00"
-                    step="0.01"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Cantidad *</label>
-                  <input
-                    type="number"
-                    name="cantidad"
-                    value={formData.cantidad}
-                    onChange={handleInputChange}
-                    placeholder="0"
-                  />
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label>URL de Imagen</label>
-                <input
-                  type="url"
-                  name="imagenUrl"
-                  value={formData.imagenUrl}
-                  onChange={handleInputChange}
-                  placeholder="https://ejemplo.com/imagen.jpg"
-                />
-                {formData.imagenUrl && (
-                  <img
-                    src={formData.imagenUrl}
-                    alt="Vista previa"
-                    className="image-preview"
-                    onError={(e) => (e.target.style.display = 'none')}
-                  />
-                )}
-              </div>
-
-              <div className="form-buttons">
-                <button type="submit" disabled={loading} className="save-btn">
-                  {loading ? 'Guardando...' : editingId ? 'Actualizar' : 'Guardar'}
-                </button>
-                <button type="button" onClick={handleCancel} className="cancel-btn">
-                  Cancelar
-                </button>
-              </div>
-            </form>
+        {errorMsg && (
+          <div className="error-banner">
+            <p>{errorMsg}</p>
+            <button onClick={() => setErrorMsg(null)} className="close-btn">×</button>
           </div>
         )}
 
-        <div className="palmeras-list">
-          <h3>Inventario de Palmeras ({palmeras.length})</h3>
-          {loading && <p>Cargando...</p>}
-          {palmeras.length === 0 && !loading && (
-            <p className="empty-message">No hay palmeras registradas</p>
-          )}
-          <div className="palmeras-grid">
-            {palmeras.map((palmera) => (
-              <div key={palmera.id} className="palmera-card">
-                {palmera.imagenUrl && (
-                  <div className="palmera-image">
-                    <img
-                      src={palmera.imagenUrl}
-                      alt={palmera.nombre}
-                      onError={(e) => (e.target.style.display = 'none')}
+        {showFormModal && (
+          <PalmeraForm
+            palmera={editingPalmera}
+            isSubmitting={isSubmitting}
+            onSubmit={handleFormSubmit}
+            onCancel={handleCloseForm}
+          />
+        )}
+
+        <div className="palmeras-section">
+          {isLoadingData ? (
+            <LoadingSpinner message="Cargando inventario..." />
+          ) : (
+            <>
+              {palmeras.length === 0 ? (
+                <div className="empty-state">
+                  <p>No hay palmeras registradas</p>
+                  <p className="empty-hint">Comienza agregando tu primera palmera</p>
+                </div>
+              ) : (
+                <div className="palmeras-grid">
+                  {palmeras.map(palmera => (
+                    <PalmeraCard
+                      key={palmera.id}
+                      palmera={palmera}
+                      onEdit={handleEditClick}
+                      onDelete={handleDeleteClick}
+                      isLoading={isSubmitting}
                     />
-                  </div>
-                )}
-                <div className="palmera-header">
-                  <h4>{palmera.nombre}</h4>
-                  <span className="palmera-precio">${Number(palmera.precio ?? 0).toFixed(2)}</span>
+                  ))}
                 </div>
-                {palmera.descripcion && (
-                  <p className="palmera-desc">{palmera.descripcion}</p>
-                )}
-                <div className="palmera-info">
-                  {palmera.tipoPalmera && <p><strong>Tipo:</strong> {palmera.tipoPalmera}</p>}
-                  {palmera.altura && <p><strong>Altura:</strong> {palmera.altura}</p>}
-                  <p>
-                    <strong>Stock:</strong>
-                    <span className={Number(palmera.cantidad ?? 0) > 0 ? 'stock-ok' : 'stock-low'}>
-                      {Number(palmera.cantidad ?? 0)} unidades
-                    </span>
-                  </p>
-                </div>
-                <div className="palmera-actions">
-                  <button onClick={() => handleEdit(palmera)} className="edit-btn">
-                    Editar
-                  </button>
-                  <button onClick={() => handleDelete(palmera.id)} className="delete-btn">
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
   );
-};
+}
 
 export default Dashboard;

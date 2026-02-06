@@ -1,61 +1,75 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { auth } from '../firebase/config';
 import { useNavigate, Link } from 'react-router-dom';
+import { auth } from '../firebase/config';
+import {
+  validateEmail,
+  validatePassword,
+  validatePasswordMatch,
+  validateFormFields,
+  getAuthErrorMessage,
+} from '../utils/validators';
 import '../styles/Auth.css';
 
-const Register = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+function Register() {
+  const [regData, setRegData] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setRegData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+    if (errorMsg) setErrorMsg('');
+  };
+
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setLoading(true);
+    setErrorMsg('');
+    setIsLoading(true);
 
     try {
-      if (!name || !email || !password || !confirmPassword) {
-        setError('Por favor completa todos los campos');
-        setLoading(false);
-        return;
+      if (!validateFormFields(regData.fullName, regData.email, regData.password, regData.confirmPassword)) {
+        throw new Error('Por favor completa todos los campos');
       }
 
-      if (password.length < 6) {
-        setError('La contraseña debe tener al menos 6 caracteres');
-        setLoading(false);
-        return;
+      if (!validateEmail(regData.email)) {
+        throw new Error('Email inválido');
       }
 
-      if (password !== confirmPassword) {
-        setError('Las contraseñas no coinciden');
-        setLoading(false);
-        return;
+      if (!validatePassword(regData.password)) {
+        throw new Error('La contraseña debe tener al menos 6 caracteres');
       }
 
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      
+      if (!validatePasswordMatch(regData.password, regData.confirmPassword)) {
+        throw new Error('Las contraseñas no coinciden');
+      }
+
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        regData.email,
+        regData.password
+      );
+
       await updateProfile(userCredential.user, {
-        displayName: name,
+        displayName: regData.fullName,
       });
 
       navigate('/dashboard');
     } catch (err) {
-      if (err.code === 'auth/email-already-in-use') {
-        setError('Este email ya está registrado');
-      } else if (err.code === 'auth/invalid-email') {
-        setError('Email inválido');
-      } else if (err.code === 'auth/weak-password') {
-        setError('La contraseña es demasiado débil');
-      } else {
-        setError(err.message);
-      }
+      const message = getAuthErrorMessage(err.code) || err.message;
+      setErrorMsg(message);
+      console.error('Register error:', err.code);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -67,15 +81,18 @@ const Register = () => {
           <p>Crea tu cuenta</p>
         </div>
 
-        <form onSubmit={handleRegister} className="auth-form">
+        <form onSubmit={handleRegisterSubmit} className="auth-form">
           <div className="form-group">
-            <label htmlFor="name">Nombre Completo</label>
+            <label htmlFor="fullName">Nombre Completo</label>
             <input
               type="text"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              id="fullName"
+              name="fullName"
+              value={regData.fullName}
+              onChange={handleInputChange}
               placeholder="Tu nombre"
+              disabled={isLoading}
+              autoComplete="name"
             />
           </div>
 
@@ -84,9 +101,12 @@ const Register = () => {
             <input
               type="email"
               id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              name="email"
+              value={regData.email}
+              onChange={handleInputChange}
               placeholder="tu@email.com"
+              disabled={isLoading}
+              autoComplete="email"
             />
           </div>
 
@@ -95,9 +115,12 @@ const Register = () => {
             <input
               type="password"
               id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              name="password"
+              value={regData.password}
+              onChange={handleInputChange}
               placeholder="Mínimo 6 caracteres"
+              disabled={isLoading}
+              autoComplete="new-password"
             />
           </div>
 
@@ -106,31 +129,34 @@ const Register = () => {
             <input
               type="password"
               id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              name="confirmPassword"
+              value={regData.confirmPassword}
+              onChange={handleInputChange}
               placeholder="Confirma tu contraseña"
+              disabled={isLoading}
+              autoComplete="new-password"
             />
           </div>
 
-          {error && <div className="error-message">{error}</div>}
+          {errorMsg && <div className="error-message">{errorMsg}</div>}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={isLoading}
             className="submit-btn"
           >
-            {loading ? 'Registrando...' : 'Crear Cuenta'}
+            {isLoading ? 'Registrando...' : 'Crear Cuenta'}
           </button>
         </form>
 
         <div className="auth-footer">
           <p>
-            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
+            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
           </p>
         </div>
       </div>
     </div>
   );
-};
+}
 
 export default Register;

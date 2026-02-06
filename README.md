@@ -1,17 +1,13 @@
 # 🌴 Palmeras Shop
 
-Aplicación web de gestión y venta de palmeras desarrollada con React JS. Un proyecto final integrador que aplica los conceptos fundamentales de React, autenticación, enrutamiento y gestión de datos.
+Simple app to manage a palm tree inventory. Built with React and Firebase.
 
-## 📋 Descripción del Proyecto
+## What's inside?
 
-Palmeras Shop es una plataforma completa que permite a los usuarios:
-- **Registrarse** y crear una cuenta personal
-- **Autenticarse** mediante Firebase Authentication
-- **Acceder a un Dashboard** protegido para gestionar inventario
-- **Realizar operaciones CRUD** completas sobre un catálogo de palmeras
-- **Mantener sesión** de forma persistente
-
-La aplicación integra tecnologías modernas como React Router DOM, Firebase, Context API y CSS3 nativo, demostrando todos los conceptos trabajados durante el curso.
+- User authentication with Firebase
+- Create, read, update, delete palm trees in your inventory
+- Real-time data sync
+- Responsive design
 
 ## 🛠️ Tecnologías Utilizadas
 
